@@ -221,7 +221,7 @@ void IntegrationSystem::propertyMenu() {
 /// 门禁菜单：门禁人员/管理员可进入
 /// 权限：具备 管理门禁 权限
 /// 功能：人员/车辆出入登记、车位分配/释放、记录查询、
-///       访客登记/签离/在访查询、门禁点登记/停用/列出。
+///       访客登记/签离/在访查询、门禁点登记/停用/启用/列出。
 void IntegrationSystem::accessMenu() {
     // 权限校验：必须拥有门禁管理权限
     if (!currentUser_ ||
@@ -245,6 +245,7 @@ void IntegrationSystem::accessMenu() {
                   << "11. 登记门禁点\n"
                   << "12. 停用门禁点\n"
                   << "13. 列出门禁点\n"
+                  << "14. 启用门禁点\n"
                   << "0. 返回\n";
         const std::string choice = input("请选择：");
 
@@ -378,6 +379,10 @@ void IntegrationSystem::accessMenu() {
                           << point.type << " " << point.location << " "
                           << point.status << '\n';
             }
+        } else if (choice == "14") {
+            const std::string pointId = input("门禁点编号：");
+            std::cout << (access_.enableAccessPoint(pointId) ? "启用成功。\n"
+                                                             : "启用失败。\n");
         } else {
             std::cout << "无效选项。\n";
         }

@@ -880,6 +880,7 @@ void CommunityUI::submit(Action action) {
             requiredPage = Page::Visitors;
             break;
         case Action::DisablePoint:
+        case Action::EnablePoint:
             requiredPage = Page::Points;
             break;
         case Action::Create:
@@ -1001,6 +1002,9 @@ void CommunityUI::submit(Action action) {
             }
             case Action::DisablePoint:
                 success = system_.access_.disableAccessPoint(selectedId);
+                break;
+            case Action::EnablePoint:
+                success = system_.access_.enableAccessPoint(selectedId);
                 break;
         }
 
@@ -1521,8 +1525,23 @@ void CommunityUI::renderSelectedActions() {
             }
         } else if (state_.page == Page::Points || state_.page == Page::Accounts) {
             const bool pointPage = state_.page == Page::Points;
-            const char* label = pointPage ? "停用所选门禁点" : "删除所选工作人员";
-            const Action confirmAction = pointPage ? Action::DisablePoint : Action::DeleteStaff;
+            bool pointDisabled = false;
+            if (pointPage) {
+                const auto& points = system_.access_.accessPoints();
+                const auto selectedId = toBusiness(state_.selected);
+                const auto point = std::find_if(points.begin(), points.end(),
+                    [&](const AccessPoint& item) { return item.pointId == selectedId; });
+                if (point == points.end()) {
+                    return;
+                }
+                pointDisabled = point->status == "Disabled";
+            }
+            const char* label = pointPage
+                ? (pointDisabled ? "启用所选门禁点" : "停用所选门禁点")
+                : "删除所选工作人员";
+            const Action confirmAction = pointPage
+                ? (pointDisabled ? Action::EnablePoint : Action::DisablePoint)
+                : Action::DeleteStaff;
             if (actionButton(label)) {
                 ImGui::OpenPopup("确认操作");
             }

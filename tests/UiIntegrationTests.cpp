@@ -260,6 +260,26 @@ struct CommunityUiTestAccess {
         frame(ui);
         ui.changePage(Page::Points); ui.state_.selected = "AP0002";
         ui.submit(Action::DisablePoint); success(ui);
+        check(ui.rows()[1].cells[4] == "停用", "Disabled gate status is not displayed");
+        frame(ui);
+        OwnerManagementSystem gateOwners((directory / "owners.csv").string());
+        AccessManagementSystem disabledGate(gateOwners, directory.string());
+        AccessRecord gateRecord;
+        gateRecord.personId = "O0001";
+        gateRecord.personType = "Owner";
+        gateRecord.direction = "Enter";
+        gateRecord.gateId = "AP0002";
+        check(!disabledGate.registerPerson(gateRecord).has_value(),
+              "Disabled gate accepted an access record");
+        ui.submit(Action::EnablePoint); success(ui);
+        check(ui.rows()[1].cells[4] == "启用", "Re-enabled gate status is not displayed");
+        frame(ui);
+        ui.submit(Action::EnablePoint);
+        check(ui.state_.error, "Enabled gate was enabled twice");
+        AccessManagementSystem enabledGate(gateOwners, directory.string());
+        check(enabledGate.accessPoints()[1].status == "Enabled" &&
+              enabledGate.registerPerson(gateRecord).has_value(),
+              "Re-enabled gate did not persist or permit access");
 
         const auto loginAs = [&](const char* username, const char* password) {
             ui.state_.search = "secret"; ui.state_.selected = "secret";

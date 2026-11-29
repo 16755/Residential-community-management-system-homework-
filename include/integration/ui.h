@@ -74,7 +74,8 @@ private:
         ConfirmRepair,
         ReleaseParking,
         CheckoutVisitor,
-        DisablePoint
+        DisablePoint,
+        EnablePoint
     };
     // 数据工作区的通用表格行；cells 的顺序与对应页面表头一致。
     struct Row {

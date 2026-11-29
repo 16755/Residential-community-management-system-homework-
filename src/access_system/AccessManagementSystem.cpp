@@ -1,6 +1,6 @@
 ﻿// ============================================================================
 // 文件: AccessManagementSystem.cpp
-// 职责: 实现门禁管理系统的数据加载/保存、门禁点登记/停用、业主/访客
+// 职责: 实现门禁管理系统的数据加载/保存、门禁点登记/停用/启用、业主/访客
 //       出入登记、访客签离、车位分配与查询。
 // ============================================================================
 #include "access_system/AccessManagementSystem.h"
@@ -278,10 +278,29 @@ bool AccessManagementSystem::disableAccessPoint(const std::string& pointId) {
     for (AccessPoint& point : points_) {
         if (point.pointId == pointId && point.status == "Enabled") {
             point.status = "Disabled";
-            return save();
+            if (save()) {
+                return true;
+            }
+            point.status = "Enabled";
+            return false;
         }
     }
     return false; // 门禁点不存在或已停用
+}
+
+/// 启用门禁点：仅恢复已停用的门禁点，保留原编号及历史记录
+bool AccessManagementSystem::enableAccessPoint(const std::string& pointId) {
+    for (AccessPoint& point : points_) {
+        if (point.pointId == pointId && point.status == "Disabled") {
+            point.status = "Enabled";
+            if (save()) {
+                return true;
+            }
+            point.status = "Disabled";
+            return false;
+        }
+    }
+    return false; // 门禁点不存在或已启用
 }
 
 /// 获取全部门禁点（只读引用，避免拷贝）
